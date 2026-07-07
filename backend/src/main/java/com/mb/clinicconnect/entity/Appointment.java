@@ -35,7 +35,7 @@ import org.hibernate.type.SqlTypes;
         )
 )
 public class Appointment {
-x
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
