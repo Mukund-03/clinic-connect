@@ -1,5 +1,7 @@
 package com.mb.clinicconnect.auth.controller;
 
+import com.mb.clinicconnect.auth.dto.AuthResponse;
+import com.mb.clinicconnect.auth.dto.LoginRequest;
 import com.mb.clinicconnect.auth.dto.RegisterRequest;
 import com.mb.clinicconnect.auth.service.AuthService;
 import jakarta.validation.Valid;
@@ -22,5 +24,10 @@ public class AuthController {
     public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
         authService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(authService.login(request));
     }
 }

@@ -1,6 +1,9 @@
 package com.mb.clinicconnect.auth.service;
 
+import com.mb.clinicconnect.auth.dto.AuthResponse;
+import com.mb.clinicconnect.auth.dto.LoginRequest;
 import com.mb.clinicconnect.auth.dto.RegisterRequest;
+import com.mb.clinicconnect.auth.jwt.JwtService;
 import com.mb.clinicconnect.entity.UserRole;
 import com.mb.clinicconnect.user.entity.User;
 import com.mb.clinicconnect.user.repository.UserRepository;
@@ -17,6 +20,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public void register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
@@ -37,5 +41,23 @@ public class AuthService {
                 .build();
 
         userRepository.save(user);
+    }
+
+    public AuthResponse login(LoginRequest request) {
+        User user = userRepository.findByEmail(request.email())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+
+        String accessToken = jwtService.generateAccessToken(user);
+
+        return AuthResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(null)
+                .tokenType("Bearer")
+                .expiresAt(jwtService.getAccessTokenExpirationInstant())
+                .build();
     }
 }
