@@ -1,8 +1,8 @@
 package com.mb.clinicconnect.user.entity;
 
 import com.mb.clinicconnect.entity.Doctor;
-import com.mb.clinicconnect.entity.Patient;
 import com.mb.clinicconnect.entity.UserRole;
+import com.mb.clinicconnect.patient.entity.Patient;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

@@ -5,6 +5,8 @@ import com.mb.clinicconnect.auth.dto.LoginRequest;
 import com.mb.clinicconnect.auth.dto.RegisterRequest;
 import com.mb.clinicconnect.auth.jwt.JwtService;
 import com.mb.clinicconnect.entity.UserRole;
+import com.mb.clinicconnect.patient.entity.Patient;
+import com.mb.clinicconnect.patient.repository.PatientRepository;
 import com.mb.clinicconnect.user.entity.User;
 import com.mb.clinicconnect.user.repository.UserRepository;
 import java.time.LocalDateTime;
@@ -13,15 +15,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final PatientRepository patientRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    @Transactional
     public void register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
@@ -40,7 +45,13 @@ public class AuthService {
                 .updatedAt(now)
                 .build();
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        Patient patient = Patient.builder()
+                .user(savedUser)
+                .build();
+
+        patientRepository.save(patient);
     }
 
     public AuthResponse login(LoginRequest request) {
