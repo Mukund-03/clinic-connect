@@ -1,7 +1,7 @@
 package com.mb.clinicconnect.common.service;
 
 import com.mb.clinicconnect.doctor.repository.DoctorRepository;
-import com.mb.clinicconnect.entity.Doctor;
+import com.mb.clinicconnect.doctor.entity.Doctor;
 import com.mb.clinicconnect.patient.entity.Patient;
 import com.mb.clinicconnect.patient.repository.PatientRepository;
 import com.mb.clinicconnect.user.entity.User;

@@ -3,7 +3,7 @@ package com.mb.clinicconnect.doctor.service;
 import com.mb.clinicconnect.common.service.EntityFinder;
 import com.mb.clinicconnect.doctor.dto.DoctorProfileResponse;
 import com.mb.clinicconnect.doctor.dto.UpdateDoctorProfileRequest;
-import com.mb.clinicconnect.entity.Doctor;
+import com.mb.clinicconnect.doctor.entity.Doctor;
 import com.mb.clinicconnect.user.entity.User;
 import com.mb.clinicconnect.user.repository.UserRepository;
 import java.time.LocalDateTime;

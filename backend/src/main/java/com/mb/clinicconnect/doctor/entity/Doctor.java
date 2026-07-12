@@ -1,5 +1,6 @@
-package com.mb.clinicconnect.entity;
+package com.mb.clinicconnect.doctor.entity;
 
+import com.mb.clinicconnect.entity.DoctorClinic;
 import com.mb.clinicconnect.qualification.entity.Qualification;
 import com.mb.clinicconnect.specialization.entity.Specialization;
 import com.mb.clinicconnect.user.entity.User;

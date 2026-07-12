@@ -1,7 +1,7 @@
 package com.mb.clinicconnect.qualification.service;
 
 import com.mb.clinicconnect.common.service.EntityFinder;
-import com.mb.clinicconnect.entity.Doctor;
+import com.mb.clinicconnect.doctor.entity.Doctor;
 import com.mb.clinicconnect.qualification.dto.CreateQualificationRequest;
 import com.mb.clinicconnect.qualification.dto.QualificationResponse;
 import com.mb.clinicconnect.qualification.dto.UpdateQualificationRequest;

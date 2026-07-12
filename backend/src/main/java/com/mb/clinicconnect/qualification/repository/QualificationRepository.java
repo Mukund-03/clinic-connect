@@ -1,6 +1,6 @@
 package com.mb.clinicconnect.qualification.repository;
 
-import com.mb.clinicconnect.entity.Doctor;
+import com.mb.clinicconnect.doctor.entity.Doctor;
 import com.mb.clinicconnect.qualification.entity.Qualification;
 import java.util.List;
 import java.util.Optional;
