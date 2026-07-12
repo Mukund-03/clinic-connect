@@ -1,5 +1,6 @@
 package com.mb.clinicconnect.entity;
 
+import com.mb.clinicconnect.qualification.Qualification;
 import com.mb.clinicconnect.user.entity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

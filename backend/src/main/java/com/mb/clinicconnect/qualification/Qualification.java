@@ -1,5 +1,6 @@
-package com.mb.clinicconnect.entity;
+package com.mb.clinicconnect.qualification;
 
+import com.mb.clinicconnect.entity.Doctor;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
