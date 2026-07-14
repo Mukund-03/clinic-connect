@@ -1,5 +1,7 @@
-package com.mb.clinicconnect.entity;
+package com.mb.clinicconnect.clinic.entity;
 
+import com.mb.clinicconnect.entity.ClinicImage;
+import com.mb.clinicconnect.entity.DoctorClinic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

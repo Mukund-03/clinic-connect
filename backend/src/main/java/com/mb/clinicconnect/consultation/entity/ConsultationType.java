@@ -1,5 +1,9 @@
-package com.mb.clinicconnect.entity;
+package com.mb.clinicconnect.consultation.entity;
 
+import com.mb.clinicconnect.entity.Appointment;
+import com.mb.clinicconnect.entity.AvailabilityException;
+import com.mb.clinicconnect.entity.AvailabilityRule;
+import com.mb.clinicconnect.entity.DoctorClinic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -46,6 +51,9 @@ public class ConsultationType {
 
     @Column(name = "name", nullable = false, length = 100)
     private String name;
+
+    @Column(name = "fee", nullable = false, precision = 10, scale = 2)
+    private BigDecimal fee;
 
     @Column(name = "slot_duration_minutes", nullable = false)
     private Short slotDurationMinutes;

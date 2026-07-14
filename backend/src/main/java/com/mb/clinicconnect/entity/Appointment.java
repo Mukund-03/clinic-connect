@@ -1,5 +1,6 @@
 package com.mb.clinicconnect.entity;
 
+import com.mb.clinicconnect.consultation.entity.ConsultationType;
 import com.mb.clinicconnect.patient.entity.Patient;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

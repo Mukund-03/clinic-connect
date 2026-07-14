@@ -1,7 +1,11 @@
 package com.mb.clinicconnect.common.service;
 
+import com.mb.clinicconnect.consultation.entity.ConsultationType;
+import com.mb.clinicconnect.consultation.repository.ConsultationTypeRepository;
 import com.mb.clinicconnect.doctor.repository.DoctorRepository;
 import com.mb.clinicconnect.doctor.entity.Doctor;
+import com.mb.clinicconnect.entity.DoctorClinic;
+import jakarta.persistence.EntityManager;
 import com.mb.clinicconnect.patient.entity.Patient;
 import com.mb.clinicconnect.patient.repository.PatientRepository;
 import com.mb.clinicconnect.user.entity.User;
@@ -18,6 +22,8 @@ public class EntityFinder {
     private final UserRepository userRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
+    private final ConsultationTypeRepository consultationTypeRepository;
+    private final EntityManager entityManager;
 
     public User getUserByEmail(String email) {
         return userRepository.findByEmail(email)
@@ -32,5 +38,27 @@ public class EntityFinder {
     public Doctor getDoctorByUser(User user) {
         return doctorRepository.findByUser(user)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found"));
+    }
+
+    public DoctorClinic getDoctorClinicByClinicIdAndDoctor(Long clinicId, Doctor doctor) {
+        return entityManager.createQuery(
+                        """
+                        select doctorClinic
+                        from DoctorClinic doctorClinic
+                        where doctorClinic.clinic.id = :clinicId
+                          and doctorClinic.doctor = :doctor
+                        """,
+                        DoctorClinic.class
+                )
+                .setParameter("clinicId", clinicId)
+                .setParameter("doctor", doctor)
+                .getResultStream()
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Clinic not found"));
+    }
+
+    public ConsultationType getConsultationTypeByIdAndDoctor(Long consultationTypeId, Doctor doctor) {
+        return consultationTypeRepository.findByIdAndDoctorClinic_Doctor(consultationTypeId, doctor)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Consultation type not found"));
     }
 }
