@@ -1,8 +1,8 @@
 package com.mb.clinicconnect.consultation.entity;
 
 import com.mb.clinicconnect.entity.Appointment;
-import com.mb.clinicconnect.entity.AvailabilityException;
 import com.mb.clinicconnect.availability.entity.AvailabilityRule;
+import com.mb.clinicconnect.availability.entity.AvailabilityException;
 import com.mb.clinicconnect.entity.DoctorClinic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
