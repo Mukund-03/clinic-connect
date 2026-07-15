@@ -1,5 +1,6 @@
 package com.mb.clinicconnect.entity;
 
+import com.mb.clinicconnect.availability.entity.AvailabilityRule;
 import com.mb.clinicconnect.clinic.entity.Clinic;
 import com.mb.clinicconnect.consultation.entity.ConsultationType;
 import com.mb.clinicconnect.doctor.entity.Doctor;

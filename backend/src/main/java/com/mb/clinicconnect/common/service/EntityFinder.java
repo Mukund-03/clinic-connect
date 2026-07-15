@@ -1,5 +1,7 @@
 package com.mb.clinicconnect.common.service;
 
+import com.mb.clinicconnect.availability.entity.AvailabilityRule;
+import com.mb.clinicconnect.availability.repository.AvailabilityRuleRepository;
 import com.mb.clinicconnect.consultation.entity.ConsultationType;
 import com.mb.clinicconnect.consultation.repository.ConsultationTypeRepository;
 import com.mb.clinicconnect.doctor.repository.DoctorRepository;
@@ -23,6 +25,7 @@ public class EntityFinder {
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
     private final ConsultationTypeRepository consultationTypeRepository;
+    private final AvailabilityRuleRepository availabilityRuleRepository;
     private final EntityManager entityManager;
 
     public User getUserByEmail(String email) {
@@ -60,5 +63,10 @@ public class EntityFinder {
     public ConsultationType getConsultationTypeByIdAndDoctor(Long consultationTypeId, Doctor doctor) {
         return consultationTypeRepository.findByIdAndDoctorClinic_Doctor(consultationTypeId, doctor)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Consultation type not found"));
+    }
+
+    public AvailabilityRule getAvailabilityRuleByIdAndDoctor(Long availabilityRuleId, Doctor doctor) {
+        return availabilityRuleRepository.findByIdAndDoctorClinic_Doctor(availabilityRuleId, doctor)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Availability rule not found"));
     }
 }
