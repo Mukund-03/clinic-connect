@@ -10,6 +10,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
@@ -60,5 +61,18 @@ public class GlobalExceptionHandler {
         response.put("message", "Selected appointment slot has already been booked");
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatusException(
+            ResponseStatusException exception
+    ) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("status", exception.getStatusCode().value());
+        response.put("message", exception.getReason());
+
+        return ResponseEntity
+                .status(exception.getStatusCode())
+                .body(response);
     }
 }
