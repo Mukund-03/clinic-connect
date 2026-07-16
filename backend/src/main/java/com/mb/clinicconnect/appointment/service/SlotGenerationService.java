@@ -11,6 +11,7 @@ import com.mb.clinicconnect.entity.AppointmentStatus;
 import com.mb.clinicconnect.entity.AvailabilityType;
 import com.mb.clinicconnect.entity.DoctorClinic;
 import com.mb.clinicconnect.entity.Appointment;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,6 +30,7 @@ public class SlotGenerationService {
     private final AvailabilityRuleRepository availabilityRuleRepository;
     private final AvailabilityExceptionRepository availabilityExceptionRepository;
     private final AppointmentRepository appointmentRepository;
+    private final Clock clock;
 
     public List<AvailableSlotResponse> generateAvailableSlots(ConsultationType consultationType, LocalDate date) {
         DoctorClinic doctorClinic = consultationType.getDoctorClinic();
@@ -70,10 +72,16 @@ public class SlotGenerationService {
 
         List<AvailableSlotResponse> generatedSlots = splitIntoSlots(adjustedIntervals, Duration.ofMinutes(consultationType.getSlotDurationMinutes()));
 
-        return filterOutBookedSlots(generatedSlots, consultationType, date);
+        // Filter out blocked appointments (BOOKED, COMPLETED, NO_SHOW)
+        generatedSlots = filterOutBlockedAppointments(generatedSlots, consultationType, date);
+
+        // Filter out past slots if the date is today
+        generatedSlots = filterOutPastSlots(generatedSlots, date);
+
+        return generatedSlots;
     }
 
-    private List<AvailableSlotResponse> filterOutBookedSlots(
+    private List<AvailableSlotResponse> filterOutBlockedAppointments(
             List<AvailableSlotResponse> slots,
             ConsultationType consultationType,
             LocalDate date
@@ -81,6 +89,7 @@ public class SlotGenerationService {
         LocalDateTime rangeStart = date.atStartOfDay();
         LocalDateTime rangeEnd = date.plusDays(1).atStartOfDay();
 
+        // Load appointments with blocking statuses
         List<Appointment> bookedAppointments = appointmentRepository
                 .findAllByConsultationTypeAndStatusAndAppointmentStartBetweenOrderByAppointmentStartAsc(
                         consultationType,
@@ -89,15 +98,58 @@ public class SlotGenerationService {
                         rangeEnd
                 );
 
-        Set<LocalDateTime> bookedStartTimes = new HashSet<>();
+        List<Appointment> completedAppointments = appointmentRepository
+                .findAllByConsultationTypeAndStatusAndAppointmentStartBetweenOrderByAppointmentStartAsc(
+                        consultationType,
+                        AppointmentStatus.COMPLETED,
+                        rangeStart,
+                        rangeEnd
+                );
+
+        List<Appointment> noShowAppointments = appointmentRepository
+                .findAllByConsultationTypeAndStatusAndAppointmentStartBetweenOrderByAppointmentStartAsc(
+                        consultationType,
+                        AppointmentStatus.NO_SHOW,
+                        rangeStart,
+                        rangeEnd
+                );
+
+        Set<LocalDateTime> blockedStartTimes = new HashSet<>();
         for (Appointment appointment : bookedAppointments) {
-            bookedStartTimes.add(appointment.getAppointmentStart());
+            blockedStartTimes.add(appointment.getAppointmentStart());
+        }
+        for (Appointment appointment : completedAppointments) {
+            blockedStartTimes.add(appointment.getAppointmentStart());
+        }
+        for (Appointment appointment : noShowAppointments) {
+            blockedStartTimes.add(appointment.getAppointmentStart());
         }
 
         return slots.stream()
                 .filter(slot -> {
                     LocalDateTime slotStartDateTime = date.atTime(slot.startTime());
-                    return !bookedStartTimes.contains(slotStartDateTime);
+                    return !blockedStartTimes.contains(slotStartDateTime);
+                })
+                .toList();
+    }
+
+    private List<AvailableSlotResponse> filterOutPastSlots(
+            List<AvailableSlotResponse> slots,
+            LocalDate date
+    ) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDate today = now.toLocalDate();
+
+        // If the date is not today, return all slots
+        if (!date.equals(today)) {
+            return slots;
+        }
+
+        // If the date is today, filter out slots whose start time has already passed
+        return slots.stream()
+                .filter(slot -> {
+                    LocalDateTime slotStartDateTime = date.atTime(slot.startTime());
+                    return slotStartDateTime.isAfter(now);
                 })
                 .toList();
     }

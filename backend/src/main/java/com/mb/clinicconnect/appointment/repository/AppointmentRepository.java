@@ -16,13 +16,23 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     Optional<Appointment> findByIdAndPatient(Long id, Patient patient);
 
-    boolean existsByDoctorClinicAndAppointmentStart(DoctorClinic doctorClinic, LocalDateTime appointmentStart);
-
     List<Appointment> findAllByConsultationTypeAndStatusAndAppointmentStartBetweenOrderByAppointmentStartAsc(
             ConsultationType consultationType,
             AppointmentStatus status,
             LocalDateTime startDateTime,
             LocalDateTime endDateTime
+    );
+
+    boolean existsByDoctorClinicAndAppointmentStartAndStatus(
+            DoctorClinic doctorClinic,
+            LocalDateTime appointmentStart,
+            AppointmentStatus status
+    );
+
+    boolean existsByConsultationTypeAndAppointmentStartAndStatus(
+            ConsultationType consultationType,
+            LocalDateTime appointmentStart,
+            AppointmentStatus status
     );
 }
 

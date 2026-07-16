@@ -1,0 +1,2 @@
+ALTER TABLE appointments
+DROP CONSTRAINT uq_appointment_slot;
