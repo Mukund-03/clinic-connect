@@ -14,6 +14,12 @@ public interface AvailabilityRuleRepository extends JpaRepository<AvailabilityRu
 
     List<AvailabilityRule> findAllByDoctorClinicOrderByDayOfWeekAscStartTimeAsc(DoctorClinic doctorClinic);
 
+    List<AvailabilityRule> findAllByDoctorClinicAndConsultationTypeAndDayOfWeekOrderByStartTimeAsc(
+            DoctorClinic doctorClinic,
+            com.mb.clinicconnect.consultation.entity.ConsultationType consultationType,
+            Short dayOfWeek
+    );
+
     Optional<AvailabilityRule> findByIdAndDoctorClinic_Doctor(Long id, Doctor doctor);
 
     @Query("""

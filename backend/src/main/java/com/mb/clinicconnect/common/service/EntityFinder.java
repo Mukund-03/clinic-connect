@@ -68,6 +68,11 @@ public class EntityFinder {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Consultation type not found"));
     }
 
+    public ConsultationType getConsultationTypeById(Long consultationTypeId) {
+        return consultationTypeRepository.findById(consultationTypeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Consultation type not found"));
+    }
+
     public AvailabilityRule getAvailabilityRuleByIdAndDoctor(Long availabilityRuleId, Doctor doctor) {
         return availabilityRuleRepository.findByIdAndDoctorClinic_Doctor(availabilityRuleId, doctor)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Availability rule not found"));

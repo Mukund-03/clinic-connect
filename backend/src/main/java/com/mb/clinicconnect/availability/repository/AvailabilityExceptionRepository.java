@@ -18,6 +18,22 @@ public interface AvailabilityExceptionRepository extends JpaRepository<Availabil
     Optional<AvailabilityException> findByIdAndDoctorClinic_Doctor(Long id, Doctor doctor);
 
     @Query("""
+            select exception
+            from AvailabilityException exception
+            where exception.doctorClinic = :doctorClinic
+              and (exception.consultationType is null or exception.consultationType = :consultationType)
+              and :rangeStart < exception.endDatetime
+              and :rangeEnd > exception.startDatetime
+            order by exception.startDatetime asc
+            """)
+    List<AvailabilityException> findAffectingConsultationTypeOnDate(
+            @Param("doctorClinic") DoctorClinic doctorClinic,
+            @Param("consultationType") ConsultationType consultationType,
+            @Param("rangeStart") LocalDateTime rangeStart,
+            @Param("rangeEnd") LocalDateTime rangeEnd
+    );
+
+    @Query("""
             select count(exception) > 0
             from AvailabilityException exception
             where exception.doctorClinic = :doctorClinic
