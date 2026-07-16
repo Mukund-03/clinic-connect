@@ -7,6 +7,7 @@ import com.mb.clinicconnect.appointment.dto.BookAppointmentRequest;
 import com.mb.clinicconnect.appointment.repository.AppointmentRepository;
 import com.mb.clinicconnect.common.service.EntityFinder;
 import com.mb.clinicconnect.consultation.entity.ConsultationType;
+import com.mb.clinicconnect.doctor.entity.Doctor;
 import com.mb.clinicconnect.entity.Appointment;
 import com.mb.clinicconnect.entity.AppointmentStatus;
 import com.mb.clinicconnect.entity.DoctorClinic;
@@ -106,6 +107,94 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
 
         return toAppointmentResponse(appointment);
+    }
+
+    @Transactional
+    public AppointmentResponse cancelAppointment(String email, Long appointmentId) {
+        User user = entityFinder.getUserByEmail(email);
+
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+
+        // Check if patient owns this appointment
+        if (appointment.getPatient().getUser().getEmail().equals(email)) {
+            return updateStatus(appointment, AppointmentStatus.CANCELLED);
+        }
+
+        // Check if doctor can access this appointment
+        Doctor doctor = entityFinder.getDoctorByUser(user);
+        if (isAppointmentOwnedByDoctor(appointment, doctor)) {
+            return updateStatus(appointment, AppointmentStatus.CANCELLED);
+        }
+
+        // Not owned by this user
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found");
+    }
+
+    @Transactional
+    public AppointmentResponse completeAppointment(String email, Long appointmentId) {
+        User user = entityFinder.getUserByEmail(email);
+        Doctor doctor = entityFinder.getDoctorByUser(user);
+
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+
+        if (!isAppointmentOwnedByDoctor(appointment, doctor)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found");
+        }
+
+        return updateStatus(appointment, AppointmentStatus.COMPLETED);
+    }
+
+    @Transactional
+    public AppointmentResponse markNoShow(String email, Long appointmentId) {
+        User user = entityFinder.getUserByEmail(email);
+        Doctor doctor = entityFinder.getDoctorByUser(user);
+
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+
+        if (!isAppointmentOwnedByDoctor(appointment, doctor)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found");
+        }
+
+        return updateStatus(appointment, AppointmentStatus.NO_SHOW);
+    }
+
+    private AppointmentResponse updateStatus(Appointment appointment, AppointmentStatus targetStatus) {
+        validateStatusTransition(appointment, targetStatus);
+
+        appointment.setStatus(targetStatus);
+        appointment.setUpdatedAt(LocalDateTime.now());
+        Appointment updatedAppointment = appointmentRepository.save(appointment);
+
+        return toAppointmentResponse(updatedAppointment);
+    }
+
+    private void validateStatusTransition(Appointment appointment, AppointmentStatus targetStatus) {
+        AppointmentStatus currentStatus = appointment.getStatus();
+
+        // Only allow transitions from BOOKED
+        if (currentStatus != AppointmentStatus.BOOKED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Appointment status transition is not allowed"
+            );
+        }
+
+        // All transitions from BOOKED are allowed (CANCELLED, COMPLETED, NO_SHOW)
+        if (targetStatus != AppointmentStatus.CANCELLED &&
+            targetStatus != AppointmentStatus.COMPLETED &&
+            targetStatus != AppointmentStatus.NO_SHOW) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Appointment status transition is not allowed"
+            );
+        }
+    }
+
+    private boolean isAppointmentOwnedByDoctor(Appointment appointment, Doctor doctor) {
+        return appointment.getDoctorClinic().getDoctor().getId().equals(doctor.getId());
     }
 
     private void verifySlotExists(LocalDateTime requestedStart, List<AvailableSlotResponse> availableSlots) {
