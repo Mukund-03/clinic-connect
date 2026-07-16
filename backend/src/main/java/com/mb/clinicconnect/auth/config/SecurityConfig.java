@@ -37,6 +37,15 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/v1/consultation-types/{consultationTypeId}/available-slots"
                         ).hasRole("PATIENT")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/appointments"
+                        ).hasRole("PATIENT")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/appointments/me",
+                                "/api/v1/appointments/{appointmentId}"
+                        ).hasRole("PATIENT")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -1,0 +1,151 @@
+package com.mb.clinicconnect.appointment.service;
+
+import com.mb.clinicconnect.appointment.dto.AppointmentResponse;
+import com.mb.clinicconnect.appointment.dto.AppointmentSummaryResponse;
+import com.mb.clinicconnect.appointment.dto.AvailableSlotResponse;
+import com.mb.clinicconnect.appointment.dto.BookAppointmentRequest;
+import com.mb.clinicconnect.appointment.repository.AppointmentRepository;
+import com.mb.clinicconnect.common.service.EntityFinder;
+import com.mb.clinicconnect.consultation.entity.ConsultationType;
+import com.mb.clinicconnect.entity.Appointment;
+import com.mb.clinicconnect.entity.AppointmentStatus;
+import com.mb.clinicconnect.entity.DoctorClinic;
+import com.mb.clinicconnect.patient.entity.Patient;
+import com.mb.clinicconnect.user.entity.User;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@RequiredArgsConstructor
+public class AppointmentService {
+
+    private final EntityFinder entityFinder;
+    private final AppointmentRepository appointmentRepository;
+    private final SlotGenerationService slotGenerationService;
+
+    @Transactional
+    public AppointmentResponse bookAppointment(
+            String email,
+            BookAppointmentRequest request
+    ) {
+        // Step 1: Authenticate patient
+        User user = entityFinder.getUserByEmail(email);
+        Patient patient = entityFinder.getPatientByUser(user);
+
+        // Step 2: Load ConsultationType
+        ConsultationType consultationType = entityFinder.getConsultationTypeById(request.consultationTypeId());
+
+        // Step 3: Determine appointmentDate from appointmentStart
+        LocalDate appointmentDate = request.appointmentStart().toLocalDate();
+
+        // Step 4: Generate available slots
+        List<AvailableSlotResponse> availableSlots = slotGenerationService.generateAvailableSlots(
+                consultationType,
+                appointmentDate
+        );
+
+        // Step 5: Verify requested appointmentStart matches a generated slot
+        verifySlotExists(request.appointmentStart(), availableSlots);
+
+        // Get DoctorClinic from ConsultationType
+        DoctorClinic doctorClinic = consultationType.getDoctorClinic();
+
+        // Step 6: Compute appointmentEnd
+        LocalDateTime appointmentEnd = request.appointmentStart()
+                .plusMinutes(consultationType.getSlotDurationMinutes());
+
+        // Step 7: Create and save Appointment
+        LocalDateTime now = LocalDateTime.now();
+        Appointment appointment = Appointment.builder()
+                .patient(patient)
+                .doctorClinic(doctorClinic)
+                .consultationType(consultationType)
+                .appointmentStart(request.appointmentStart())
+                .appointmentEnd(appointmentEnd)
+                .status(AppointmentStatus.BOOKED)
+                .reasonForVisit(request.reasonForVisit())
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+
+        try {
+            Appointment savedAppointment = appointmentRepository.save(appointment);
+            return toAppointmentResponse(savedAppointment);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Selected appointment slot has already been booked"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<AppointmentSummaryResponse> getPatientAppointments(String email) {
+        User user = entityFinder.getUserByEmail(email);
+        Patient patient = entityFinder.getPatientByUser(user);
+
+        return appointmentRepository.findByPatientOrderByAppointmentStartDesc(patient)
+                .stream()
+                .map(this::toAppointmentSummaryResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AppointmentResponse getAppointmentDetails(String email, Long appointmentId) {
+        User user = entityFinder.getUserByEmail(email);
+        Patient patient = entityFinder.getPatientByUser(user);
+
+        Appointment appointment = appointmentRepository.findByIdAndPatient(appointmentId, patient)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+
+        return toAppointmentResponse(appointment);
+    }
+
+    private void verifySlotExists(LocalDateTime requestedStart, List<AvailableSlotResponse> availableSlots) {
+        boolean slotExists = availableSlots.stream()
+                .anyMatch(slot -> {
+                    LocalDateTime slotStart = requestedStart.toLocalDate().atTime(slot.startTime());
+                    return slotStart.equals(requestedStart);
+                });
+
+        if (!slotExists) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Selected time slot is not available");
+        }
+    }
+
+    private AppointmentResponse toAppointmentResponse(Appointment appointment) {
+        return AppointmentResponse.builder()
+                .id(appointment.getId())
+                .doctorName(appointment.getDoctorClinic().getDoctor().getUser().getFirstName()
+                        + " " + appointment.getDoctorClinic().getDoctor().getUser().getLastName())
+                .clinicName(appointment.getDoctorClinic().getClinic().getName())
+                .consultationType(appointment.getConsultationType().getName())
+                .appointmentStart(appointment.getAppointmentStart())
+                .appointmentEnd(appointment.getAppointmentEnd())
+                .status(appointment.getStatus())
+                .reasonForVisit(appointment.getReasonForVisit())
+                .doctorNotes(appointment.getDoctorNotes())
+                .createdAt(appointment.getCreatedAt())
+                .build();
+    }
+
+    private AppointmentSummaryResponse toAppointmentSummaryResponse(Appointment appointment) {
+        return AppointmentSummaryResponse.builder()
+                .id(appointment.getId())
+                .doctorName(appointment.getDoctorClinic().getDoctor().getUser().getFirstName()
+                        + " " + appointment.getDoctorClinic().getDoctor().getUser().getLastName())
+                .clinicName(appointment.getDoctorClinic().getClinic().getName())
+                .consultationType(appointment.getConsultationType().getName())
+                .appointmentStart(appointment.getAppointmentStart())
+                .appointmentEnd(appointment.getAppointmentEnd())
+                .status(appointment.getStatus())
+                .build();
+    }
+}

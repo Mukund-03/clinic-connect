@@ -31,10 +31,16 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(
         name = "appointments",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uq_doctor_slot",
-                columnNames = {"doctor_clinic_id", "appointment_start"}
-        )
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_doctor_slot",
+                        columnNames = {"doctor_clinic_id", "appointment_start"}
+                ),
+                @UniqueConstraint(
+                        name = "uq_consultation_slot",
+                        columnNames = {"consultation_type_id", "appointment_start"}
+                )
+        }
 )
 public class Appointment {
 
