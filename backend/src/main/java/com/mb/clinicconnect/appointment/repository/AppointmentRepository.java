@@ -1,5 +1,7 @@
 package com.mb.clinicconnect.appointment.repository;
 
+import com.mb.clinicconnect.appointment.dto.AppointmentDashboardResponse;
+import com.mb.clinicconnect.doctor.entity.Doctor;
 import com.mb.clinicconnect.entity.Appointment;
 import com.mb.clinicconnect.entity.AppointmentStatus;
 import com.mb.clinicconnect.entity.DoctorClinic;
@@ -16,9 +18,17 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     Optional<Appointment> findByIdAndPatient(Long id, Patient patient);
 
+    Optional<Appointment> findByIdAndDoctorClinic_Doctor(Long id, Doctor doctor);
+
     List<Appointment> findAllByConsultationTypeAndStatusAndAppointmentStartBetweenOrderByAppointmentStartAsc(
             ConsultationType consultationType,
             AppointmentStatus status,
+            LocalDateTime startDateTime,
+            LocalDateTime endDateTime
+    );
+
+    List<Appointment> findAllByDoctorClinic_DoctorAndAppointmentStartBetweenOrderByAppointmentStartAsc(
+            Doctor doctor,
             LocalDateTime startDateTime,
             LocalDateTime endDateTime
     );

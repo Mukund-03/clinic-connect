@@ -1,5 +1,7 @@
 package com.mb.clinicconnect.appointment.service;
 
+import com.mb.clinicconnect.appointment.dto.AppointmentDashboardResponse;
+import com.mb.clinicconnect.appointment.dto.AppointmentDetailForDoctorResponse;
 import com.mb.clinicconnect.appointment.dto.AppointmentResponse;
 import com.mb.clinicconnect.appointment.dto.AppointmentSummaryResponse;
 import com.mb.clinicconnect.appointment.dto.AvailableSlotResponse;
@@ -11,11 +13,13 @@ import com.mb.clinicconnect.doctor.entity.Doctor;
 import com.mb.clinicconnect.entity.Appointment;
 import com.mb.clinicconnect.entity.AppointmentStatus;
 import com.mb.clinicconnect.entity.DoctorClinic;
+import com.mb.clinicconnect.entity.Gender;
 import com.mb.clinicconnect.patient.entity.Patient;
 import com.mb.clinicconnect.user.entity.User;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -99,14 +103,72 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
-    public AppointmentResponse getAppointmentDetails(String email, Long appointmentId) {
+    public List<AppointmentDashboardResponse> getDoctorAppointments(String email, LocalDate date) {
         User user = entityFinder.getUserByEmail(email);
-        Patient patient = entityFinder.getPatientByUser(user);
+        Doctor doctor = entityFinder.getDoctorByUser(user);
 
-        Appointment appointment = appointmentRepository.findByIdAndPatient(appointmentId, patient)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.plusDays(1).atStartOfDay(); // exclusive
 
-        return toAppointmentResponse(appointment);
+        List<Appointment> appointments = appointmentRepository
+                .findAllByDoctorClinic_DoctorAndAppointmentStartBetweenOrderByAppointmentStartAsc(
+                        doctor, start, end
+                );
+
+        return appointments.stream()
+                .map(appointment -> AppointmentDashboardResponse.builder()
+                        .appointmentId(appointment.getId())
+                        .appointmentStart(appointment.getAppointmentStart())
+                        .appointmentEnd(appointment.getAppointmentEnd())
+                        .patientName(appointment.getPatient().getUser().getFirstName()
+                                + " " + appointment.getPatient().getUser().getLastName())
+                        .consultationType(appointment.getConsultationType().getName())
+                        .status(appointment.getStatus())
+                        .build())
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Object getAppointmentDetailsForActor(String email, Long appointmentId) {
+        User user = entityFinder.getUserByEmail(email);
+
+        // Try patient access first
+        try {
+            Patient patient = entityFinder.getPatientByUser(user);
+            Optional<Appointment> ap = appointmentRepository.findByIdAndPatient(appointmentId, patient);
+            if (ap.isPresent()) {
+                return toAppointmentResponse(ap.get());
+            }
+        } catch (ResponseStatusException ignored) {
+            // Not a patient, continue to doctor check
+        }
+
+        // Try doctor access
+        try {
+            Doctor doctor = entityFinder.getDoctorByUser(user);
+            Appointment appointment = appointmentRepository.findByIdAndDoctorClinic_Doctor(appointmentId, doctor)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+
+            AppointmentDetailForDoctorResponse.PatientInfo patientInfo = new AppointmentDetailForDoctorResponse.PatientInfo(
+                    appointment.getPatient().getUser().getFirstName() + " " + appointment.getPatient().getUser().getLastName(),
+                    appointment.getPatient().getGender(),
+                    appointment.getPatient().getDateOfBirth(),
+                    appointment.getPatient().getUser().getPhone()
+            );
+
+            return AppointmentDetailForDoctorResponse.builder()
+                    .appointmentId(appointment.getId())
+                    .patient(patientInfo)
+                    .consultationType(appointment.getConsultationType().getName())
+                    .appointmentStart(appointment.getAppointmentStart())
+                    .appointmentEnd(appointment.getAppointmentEnd())
+                    .status(appointment.getStatus())
+                    .reasonForVisit(appointment.getReasonForVisit())
+                    .doctorNotes(appointment.getDoctorNotes())
+                    .build();
+        } catch (ResponseStatusException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found");
+        }
     }
 
     @Transactional

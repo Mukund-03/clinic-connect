@@ -48,11 +48,11 @@ public class AppointmentController {
     }
 
     @GetMapping("/{appointmentId}")
-    public ResponseEntity<AppointmentResponse> getAppointmentDetails(
+    public ResponseEntity<Object> getAppointmentDetails(
             Authentication authentication,
             @PathVariable Long appointmentId
     ) {
-        AppointmentResponse response = appointmentService.getAppointmentDetails(
+        Object response = appointmentService.getAppointmentDetailsForActor(
                 authentication.getName(),
                 appointmentId
         );

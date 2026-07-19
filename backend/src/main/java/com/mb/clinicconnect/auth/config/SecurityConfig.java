@@ -43,9 +43,12 @@ public class SecurityConfig {
                         ).hasRole("PATIENT")
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/v1/appointments/me",
-                                "/api/v1/appointments/{appointmentId}"
+                                "/api/v1/appointments/me"
                         ).hasRole("PATIENT")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/appointments/{appointmentId}"
+                        ).authenticated()
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/v1/appointments/{appointmentId}/cancel"
