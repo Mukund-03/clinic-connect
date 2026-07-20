@@ -1,12 +1,22 @@
 package com.mb.clinicconnect.doctor.service;
 
+import com.mb.clinicconnect.clinic.entity.Clinic;
 import com.mb.clinicconnect.common.service.EntityFinder;
+import com.mb.clinicconnect.consultation.entity.ConsultationType;
 import com.mb.clinicconnect.doctor.dto.DoctorProfileResponse;
+import com.mb.clinicconnect.doctor.dto.DoctorPublicProfileResponse;
+import com.mb.clinicconnect.doctor.dto.DoctorSearchResponse;
 import com.mb.clinicconnect.doctor.dto.UpdateDoctorProfileRequest;
 import com.mb.clinicconnect.doctor.entity.Doctor;
+import com.mb.clinicconnect.doctor.repository.DoctorRepository;
+import com.mb.clinicconnect.entity.DoctorClinic;
 import com.mb.clinicconnect.user.entity.User;
 import com.mb.clinicconnect.user.repository.UserRepository;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +29,7 @@ public class DoctorService {
 
     private final EntityFinder entityFinder;
     private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
 
     public DoctorProfileResponse getCurrentDoctorProfile(String email) {
         User user = entityFinder.getUserByEmail(email);
@@ -34,6 +45,30 @@ public class DoctorService {
                 .experienceYears(doctor.getExperienceYears())
                 .bio(doctor.getBio())
                 .build();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DoctorSearchResponse> searchDoctors(
+            String name,
+            String specialization,
+            String clinic
+    ) {
+        return doctorRepository.searchDoctorCards(
+                        toSearchPattern(name),
+                        toSearchPattern(specialization),
+                        toSearchPattern(clinic)
+                )
+                .stream()
+                .map(this::toDoctorSearchResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public DoctorPublicProfileResponse getPublicDoctorProfile(Long doctorId) {
+        Doctor doctor = doctorRepository.findPublicProfileById(doctorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+
+        return toDoctorPublicProfileResponse(doctor);
     }
 
     @Transactional
@@ -67,5 +102,120 @@ public class DoctorService {
                 .experienceYears(doctor.getExperienceYears())
                 .bio(doctor.getBio())
                 .build();
+    }
+
+    private DoctorSearchResponse toDoctorSearchResponse(Doctor doctor) {
+        User user = doctor.getUser();
+
+        return DoctorSearchResponse.builder()
+                .doctorId(doctor.getId())
+                .name(buildDoctorName(user))
+                .specializations(doctor.getSpecializations().stream()
+                        .map(specialization -> specialization.getName())
+                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                        .toList())
+                .clinics(doctor.getDoctorClinics().stream()
+                        .map(doctorClinic -> doctorClinic.getClinic().getName())
+                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                        .toList())
+                .startingConsultationFee(getStartingConsultationFee(doctor))
+                .build();
+    }
+
+    private DoctorPublicProfileResponse toDoctorPublicProfileResponse(Doctor doctor) {
+        User user = doctor.getUser();
+
+        return DoctorPublicProfileResponse.builder()
+                .doctorId(doctor.getId())
+                .name(buildDoctorName(user))
+                .qualifications(doctor.getQualifications().stream()
+                        .map(qualification -> qualification.getDegreeName())
+                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                        .toList())
+                .specializations(doctor.getSpecializations().stream()
+                        .map(specialization -> specialization.getName())
+                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                        .toList())
+                .clinics(doctor.getDoctorClinics().stream()
+                        .map(this::toClinicInfo)
+                        .sorted(Comparator.comparing(
+                                DoctorPublicProfileResponse.ClinicInfo::clinicName,
+                                String.CASE_INSENSITIVE_ORDER
+                        ))
+                        .toList())
+                .consultationTypes(doctor.getDoctorClinics().stream()
+                        .flatMap(doctorClinic -> doctorClinic.getConsultationTypes().stream())
+                        .map(this::toConsultationTypeInfo)
+                        .sorted(Comparator
+                                .comparing(
+                                        DoctorPublicProfileResponse.ConsultationTypeInfo::name,
+                                        String.CASE_INSENSITIVE_ORDER
+                                )
+                                .thenComparing(DoctorPublicProfileResponse.ConsultationTypeInfo::id))
+                        .toList())
+                .build();
+    }
+
+    private DoctorPublicProfileResponse.ClinicInfo toClinicInfo(DoctorClinic doctorClinic) {
+        Clinic clinic = doctorClinic.getClinic();
+
+        return DoctorPublicProfileResponse.ClinicInfo.builder()
+                .clinicId(clinic.getId())
+                .clinicName(clinic.getName())
+                .address(buildClinicAddress(clinic))
+                .build();
+    }
+
+    private DoctorPublicProfileResponse.ConsultationTypeInfo toConsultationTypeInfo(
+            ConsultationType consultationType
+    ) {
+        return DoctorPublicProfileResponse.ConsultationTypeInfo.builder()
+                .id(consultationType.getId())
+                .name(consultationType.getName())
+                .consultationFee(consultationType.getFee())
+                .slotDurationMinutes(consultationType.getSlotDurationMinutes())
+                .build();
+    }
+
+    private BigDecimal getStartingConsultationFee(Doctor doctor) {
+        return doctor.getDoctorClinics().stream()
+                .flatMap(doctorClinic -> doctorClinic.getConsultationTypes().stream())
+                .map(ConsultationType::getFee)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
+    }
+
+    private String buildClinicAddress(Clinic clinic) {
+        return List.of(
+                        safeValue(clinic.getAddressLine1()),
+                        safeValue(clinic.getAddressLine2()),
+                        safeValue(clinic.getCity()),
+                        safeValue(clinic.getState()),
+                        safeValue(clinic.getPincode())
+                )
+                .stream()
+                .filter(value -> !value.isBlank())
+                .toList()
+                .stream()
+                .reduce((left, right) -> left + ", " + right)
+                .orElse("");
+    }
+
+    private String buildDoctorName(User user) {
+        String fullName = (safeValue(user.getFirstName()) + " " + safeValue(user.getLastName())).trim();
+        return ("Dr. " + fullName).trim();
+    }
+
+    private String toSearchPattern(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+
+        return "%" + value.trim().toLowerCase() + "%";
+    }
+
+    private String safeValue(String value) {
+        return value == null ? "" : value;
     }
 }

@@ -33,6 +33,13 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/specializations").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/doctors").permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/doctors/me",
+                                "/api/v1/doctors/appointments"
+                        ).hasRole("DOCTOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/doctors/{doctorId}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/consultation-types/{consultationTypeId}/available-slots").hasRole("PATIENT")
                         .requestMatchers(
                                 HttpMethod.POST,
