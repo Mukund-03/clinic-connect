@@ -33,10 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/specializations").permitAll()
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/consultation-types/{consultationTypeId}/available-slots"
-                        ).hasRole("PATIENT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/consultation-types/{consultationTypeId}/available-slots").hasRole("PATIENT")
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/appointments"
@@ -56,7 +53,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/v1/appointments/{appointmentId}/complete",
-                                "/api/v1/appointments/{appointmentId}/no-show"
+                                "/api/v1/appointments/{appointmentId}/no-show",
+                                "/api/v1/appointments/{appointmentId}/notes"
                         ).hasRole("DOCTOR")
                         .anyRequest().authenticated()
                 )

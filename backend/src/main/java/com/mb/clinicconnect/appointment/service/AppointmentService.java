@@ -6,6 +6,8 @@ import com.mb.clinicconnect.appointment.dto.AppointmentResponse;
 import com.mb.clinicconnect.appointment.dto.AppointmentSummaryResponse;
 import com.mb.clinicconnect.appointment.dto.AvailableSlotResponse;
 import com.mb.clinicconnect.appointment.dto.BookAppointmentRequest;
+import com.mb.clinicconnect.appointment.dto.DoctorNotesResponse;
+import com.mb.clinicconnect.appointment.dto.UpdateDoctorNotesRequest;
 import com.mb.clinicconnect.appointment.repository.AppointmentRepository;
 import com.mb.clinicconnect.common.service.EntityFinder;
 import com.mb.clinicconnect.consultation.entity.ConsultationType;
@@ -221,6 +223,29 @@ public class AppointmentService {
         }
 
         return updateStatus(appointment, AppointmentStatus.NO_SHOW);
+    }
+
+    @Transactional
+    public DoctorNotesResponse updateDoctorNotes(
+            String email,
+            Long appointmentId,
+            UpdateDoctorNotesRequest request
+    ) {
+        User user = entityFinder.getUserByEmail(email);
+        Doctor doctor = entityFinder.getDoctorByUser(user);
+
+        Appointment appointment = appointmentRepository.findByIdAndDoctorClinic_Doctor(appointmentId, doctor)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+
+        appointment.setDoctorNotes(request.doctorNotes());
+        appointment.setUpdatedAt(LocalDateTime.now());
+
+        Appointment updatedAppointment = appointmentRepository.save(appointment);
+
+        return DoctorNotesResponse.builder()
+                .appointmentId(updatedAppointment.getId())
+                .doctorNotes(updatedAppointment.getDoctorNotes())
+                .build();
     }
 
     private AppointmentResponse updateStatus(Appointment appointment, AppointmentStatus targetStatus) {

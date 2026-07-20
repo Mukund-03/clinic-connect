@@ -3,6 +3,8 @@ package com.mb.clinicconnect.appointment.controller;
 import com.mb.clinicconnect.appointment.dto.AppointmentResponse;
 import com.mb.clinicconnect.appointment.dto.AppointmentSummaryResponse;
 import com.mb.clinicconnect.appointment.dto.BookAppointmentRequest;
+import com.mb.clinicconnect.appointment.dto.DoctorNotesResponse;
+import com.mb.clinicconnect.appointment.dto.UpdateDoctorNotesRequest;
 import com.mb.clinicconnect.appointment.service.AppointmentService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -91,6 +93,20 @@ public class AppointmentController {
         AppointmentResponse response = appointmentService.markNoShow(
                 authentication.getName(),
                 appointmentId
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{appointmentId}/notes")
+    public ResponseEntity<DoctorNotesResponse> updateDoctorNotes(
+            Authentication authentication,
+            @PathVariable Long appointmentId,
+            @Valid @RequestBody UpdateDoctorNotesRequest request
+    ) {
+        DoctorNotesResponse response = appointmentService.updateDoctorNotes(
+                authentication.getName(),
+                appointmentId,
+                request
         );
         return ResponseEntity.ok(response);
     }
