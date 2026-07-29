@@ -1,14 +1,18 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
 import { AuthLayout } from '../layouts/AuthLayout';
+import { AppLayout } from '../layouts/AppLayout';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
+import { PatientDashboard } from '../pages/patient/PatientDashboard';
+import { DoctorDashboard } from '../pages/doctor/DoctorDashboard';
+import { PageContainer, PageHeader, AppCard, EmptyState } from '../components/common';
 
 export function AppRouter() {
   return (
     <Routes>
-      <Route path="/" element={<div>ClinicConnect Home</div>} />
+      {/* Public Auth Routes */}
       <Route
         path="/login"
         element={
@@ -29,22 +33,85 @@ export function AppRouter() {
           </PublicRoute>
         }
       />
+
+      {/* Protected App Routes */}
       <Route
-        path="/patient/dashboard"
         element={
           <ProtectedRoute>
-            <div>Patient Dashboard</div>
+            <AppLayout />
           </ProtectedRoute>
         }
-      />
-      <Route
-        path="/doctor/dashboard"
-        element={
-          <ProtectedRoute>
-            <div>Doctor Dashboard</div>
-          </ProtectedRoute>
-        }
-      />
+      >
+        <Route
+          path="/"
+          element={<Navigate to="/patient/dashboard" replace />} // Default redirect fallback
+        />
+        <Route
+          path="/patient/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['PATIENT']}>
+              <PatientDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['DOCTOR']}>
+              <DoctorDashboard />
+            </ProtectedRoute>
+          }
+        />
+        {/* Placeholder paths to avoid router errors when clicking sidebar */}
+        <Route path="/appointments" element={
+          <PageContainer>
+            <PageHeader title="Appointments" />
+            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <EmptyState title="Appointments coming soon" description="This page is under construction." />
+            </AppCard>
+          </PageContainer>
+        } />
+        <Route path="/doctors" element={
+          <PageContainer>
+            <PageHeader title="Doctors & Patients" />
+            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <EmptyState title="Directory coming soon" description="This page is under construction." />
+            </AppCard>
+          </PageContainer>
+        } />
+        <Route path="/profile" element={
+          <PageContainer>
+            <PageHeader title="My Profile" />
+            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <EmptyState title="Profile coming soon" description="This page is under construction." />
+            </AppCard>
+          </PageContainer>
+        } />
+        <Route path="/settings" element={
+          <PageContainer>
+            <PageHeader title="Settings" />
+            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <EmptyState title="Settings coming soon" description="This page is under construction." />
+            </AppCard>
+          </PageContainer>
+        } />
+        <Route path="/records" element={
+          <PageContainer>
+            <PageHeader title="Medical Records" />
+            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <EmptyState title="Records coming soon" description="This page is under construction." />
+            </AppCard>
+          </PageContainer>
+        } />
+        <Route path="/prescriptions" element={
+          <PageContainer>
+            <PageHeader title="Prescriptions" />
+            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <EmptyState title="Prescriptions coming soon" description="This page is under construction." />
+            </AppCard>
+          </PageContainer>
+        } />
+      </Route>
     </Routes>
   );
 }

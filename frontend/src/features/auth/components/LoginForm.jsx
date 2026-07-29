@@ -2,8 +2,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, Input, Button } from 'antd';
-import { useNavigate } from 'react-router-dom';
-import { login } from '../../../services/auth.service';
+import { useAuth } from '../context/AuthContext';
 
 const loginSchema = z.object({
   email: z
@@ -17,7 +16,7 @@ const loginSchema = z.object({
 });
 
 export function LoginForm() {
-  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const {
     control,
@@ -33,18 +32,7 @@ export function LoginForm() {
 
   const onSubmit = async (data) => {
     try {
-      const res = await login(data);
-      localStorage.setItem('accessToken', res.accessToken);
-      localStorage.setItem('refreshToken', res.refreshToken);
-      localStorage.setItem('tokenType', res.tokenType);
-      localStorage.setItem('expiresAt', res.expiresAt);
-      localStorage.setItem('auth', JSON.stringify({
-        accessToken: res.accessToken,
-        refreshToken: res.refreshToken,
-        tokenType: res.tokenType,
-        expiresAt: res.expiresAt,
-      }));
-      navigate('/');
+      await login(data);
     } catch (error) {
       // Errors are handled and displayed globally by the Axios response interceptor
     }

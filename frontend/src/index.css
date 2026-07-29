@@ -1,1 +1,181 @@
+/* =========================================================
+   ClinicConnect — Global Stylesheet
+   Design system tokens as CSS custom properties.
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&display=swap');
 @import "tailwindcss";
+
+/* ── Root Tokens ──────────────────────────────────────── */
+:root {
+  /* Colors */
+  --color-primary:          #2563EB;
+  --color-primary-hover:    #1D4ED8;
+  --color-primary-active:   #1E40AF;
+  --color-primary-light:    #EFF6FF;
+
+  --color-success:          #16A34A;
+  --color-warning:          #D97706;
+  --color-danger:           #DC2626;
+  --color-info:             #0891B2;
+
+  --color-background:       #F8FAFC;
+  --color-surface:          #FFFFFF;
+  --color-border:           #E2E8F0;
+  --color-border-light:     #F1F5F9;
+  --color-divider:          #E2E8F0;
+
+  --color-text-primary:     #0F172A;
+  --color-text-secondary:   #475569;
+  --color-text-tertiary:    #94A3B8;
+  --color-muted:            #CBD5E1;
+
+  --color-sidebar-bg:       #FFFFFF;
+  --color-header-bg:        #FFFFFF;
+
+  /* Shadows */
+  --shadow-xs:     0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm:     0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-md:     0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg:     0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-card:   0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.10), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-sidebar: 2px 0 8px -2px rgba(0, 0, 0, 0.06);
+  --shadow-header:  0 1px 3px 0 rgba(0, 0, 0, 0.06);
+  --shadow-dropdown: 0 8px 24px -4px rgba(0, 0, 0, 0.12), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
+
+  /* Radius */
+  --radius-xs:    4px;
+  --radius-sm:    6px;
+  --radius-md:    8px;
+  --radius-nav:   10px;
+  --radius-lg:    12px;
+  --radius-xl:    16px;
+  --radius-pill:  9999px;
+
+  /* Motion */
+  --motion-fast:    100ms;
+  --motion-normal:  200ms;
+  --motion-slow:    300ms;
+  --ease-standard:  cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter:     cubic-bezier(0.0, 0, 0.2, 1);
+  --ease-exit:      cubic-bezier(0.4, 0, 1, 1);
+
+  /* Layout */
+  --sidebar-width:            240px;
+  --sidebar-collapsed-width:  72px;
+  --header-height:            64px;
+}
+
+/* ── Base Reset ───────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.5714;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Focus Ring ───────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Scrollbars ───────────────────────────────────────── */
+::-webkit-scrollbar          { width: 5px; height: 5px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: var(--color-border); border-radius: var(--radius-pill); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* ── Sidebar Scrollbar (thinner) ─────────────────────── */
+.sidebar-nav::-webkit-scrollbar       { width: 3px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--color-border-light); }
+
+/* ── Ant Design Overrides ────────────────────────────── */
+
+/* Make antd Layout fill the viewport */
+.ant-layout {
+  min-height: 100vh;
+  background: var(--color-background) !important;
+}
+
+/* Ensure Sider has correct background */
+.ant-layout-sider {
+  background: var(--color-sidebar-bg) !important;
+}
+
+/* Remove antd Menu border */
+.ant-menu {
+  border-inline-end: none !important;
+}
+
+/* Prevent antd Menu from overriding background on Sider */
+.ant-menu-light {
+  background: transparent !important;
+}
+
+/* Ensure antd Header overrides are applied */
+.ant-layout-header {
+  height: var(--header-height) !important;
+  line-height: var(--header-height) !important;
+  padding: 0 !important;
+  background: var(--color-header-bg) !important;
+}
+
+/* Card body padding consistency */
+.ant-card-body {
+  padding: 20px !important;
+}
+
+/* Smooth antd transitions */
+.ant-btn,
+.ant-input,
+.ant-select-selector {
+  transition: all var(--motion-normal) var(--ease-standard) !important;
+}
+
+/* Form label weight */
+.ant-form-item-label > label {
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  color: var(--color-text-secondary) !important;
+}
+
+/* ── Utility Classes ──────────────────────────────────── */
+
+/* Page fade-in transition */
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter {
+  animation: pageFadeIn var(--motion-slow) var(--ease-enter) both;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #EFF2F7 25%, #F8FAFC 50%, #EFF2F7 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite ease-in-out;
+}

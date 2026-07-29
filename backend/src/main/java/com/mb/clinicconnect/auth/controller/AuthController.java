@@ -1,6 +1,7 @@
 package com.mb.clinicconnect.auth.controller;
 
 import com.mb.clinicconnect.auth.dto.AuthResponse;
+import com.mb.clinicconnect.auth.dto.CurrentUserResponse;
 import com.mb.clinicconnect.auth.dto.LoginRequest;
 import com.mb.clinicconnect.auth.dto.RegisterRequest;
 import com.mb.clinicconnect.auth.service.AuthService;
@@ -8,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +32,10 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
     }
-}
 
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser() {
+        return ResponseEntity.ok(authService.getCurrentUser());
+    }
+}
 

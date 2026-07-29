@@ -1,6 +1,7 @@
 package com.mb.clinicconnect.auth.service;
 
 import com.mb.clinicconnect.auth.dto.AuthResponse;
+import com.mb.clinicconnect.auth.dto.CurrentUserResponse;
 import com.mb.clinicconnect.auth.dto.LoginRequest;
 import com.mb.clinicconnect.auth.dto.RegisterRequest;
 import com.mb.clinicconnect.auth.jwt.JwtService;
@@ -12,6 +13,8 @@ import com.mb.clinicconnect.user.repository.UserRepository;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -69,6 +72,25 @@ public class AuthService {
                 .refreshToken(null)
                 .tokenType("Bearer")
                 .expiresAt(jwtService.getAccessTokenExpirationInstant())
+                .build();
+    }
+
+    public CurrentUserResponse getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !(authentication.getPrincipal() instanceof UserPrincipal userPrincipal)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        User user = userPrincipal.getUser();
+
+        return CurrentUserResponse.builder()
+                .id(user.getId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .profilePictureUrl(user.getProfilePictureUrl())
                 .build();
     }
 }

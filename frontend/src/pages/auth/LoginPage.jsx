@@ -4,19 +4,32 @@ import { LoginForm } from '../../features/auth/components/LoginForm';
 export function LoginPage() {
   return (
     <div>
-      <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold text-blue-600 tracking-tight">ClinicConnect</h1>
-        <h2 className="text-lg font-semibold text-slate-800 mt-2">Welcome back</h2>
-        <p className="text-sm text-slate-500 mt-1">Please enter your details to sign in</p>
+      <div style={{ textAlign: 'center', marginBottom: 32 }}>
+        <h2 style={{ fontSize: 24, fontWeight: 700, color: 'var(--color-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
+          Welcome back
+        </h2>
+        <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', margin: '8px 0 0' }}>
+          Please enter your details to sign in
+        </p>
       </div>
 
-      <div className="my-6">
+      <div style={{ marginBottom: 32 }}>
         <LoginForm />
       </div>
 
-      <div className="text-center text-sm text-slate-600 mt-6">
+      <div style={{ textAlign: 'center', fontSize: 14, color: 'var(--color-text-secondary)' }}>
         Don&apos;t have an account?{' '}
-        <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium transition-colors">
+        <Link
+          to="/register"
+          style={{
+            color: 'var(--color-primary)',
+            fontWeight: 600,
+            textDecoration: 'none',
+            transition: 'color var(--motion-normal) var(--ease-standard)'
+          }}
+          onMouseEnter={(e) => e.target.style.color = 'var(--color-primary-hover)'}
+          onMouseLeave={(e) => e.target.style.color = 'var(--color-primary)'}
+        >
           Create an account
         </Link>
       </div>

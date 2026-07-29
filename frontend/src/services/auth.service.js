@@ -10,9 +10,15 @@ export const login = async (data) => {
   return response.data;
 };
 
+export const getCurrentUser = async () => {
+  const response = await api.get('/auth/me');
+  return response.data;
+};
+
 const authService = {
   register,
   login,
+  getCurrentUser,
 };
 
 export default authService;
