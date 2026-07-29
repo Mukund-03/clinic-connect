@@ -7,6 +7,7 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { PatientDashboard } from '../pages/patient/PatientDashboard';
 import { DoctorDashboard } from '../pages/doctor/DoctorDashboard';
+import { ProfilePage } from '../pages/profile/ProfilePage';
 import { PageContainer, PageHeader, AppCard, EmptyState } from '../components/common';
 
 export function AppRouter() {
@@ -79,14 +80,7 @@ export function AppRouter() {
             </AppCard>
           </PageContainer>
         } />
-        <Route path="/profile" element={
-          <PageContainer>
-            <PageHeader title="My Profile" />
-            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <EmptyState title="Profile coming soon" description="This page is under construction." />
-            </AppCard>
-          </PageContainer>
-        } />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={
           <PageContainer>
             <PageHeader title="Settings" />
