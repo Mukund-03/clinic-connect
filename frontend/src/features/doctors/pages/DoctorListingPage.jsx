@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
 import { ReloadOutlined, UserOutlined } from '@ant-design/icons';
@@ -11,40 +11,62 @@ export function DoctorListingPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const urlName = searchParams.get('name') || '';
+  const urlQuery = searchParams.get('query') || '';
   const urlSpecialization = searchParams.get('specialization') || '';
 
-  // Local state for instant feedback on input typing
-  const [searchTerm, setSearchTerm] = useState(urlName);
+  // Local state for instant typing UI
+  const [searchTerm, setSearchTerm] = useState(urlQuery);
+  const debounceTimerRef = useRef(null);
 
   // Keep local searchTerm in sync if URL parameter changes externally
   useEffect(() => {
-    setSearchTerm(urlName);
-  }, [urlName]);
+    setSearchTerm(urlQuery);
+  }, [urlQuery]);
 
-  // Debounce search term update to URL search params (~450ms)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (searchTerm !== urlName) {
-        const nextParams = new URLSearchParams(searchParams);
-        if (searchTerm.trim()) {
-          nextParams.set('name', searchTerm.trim());
-        } else {
-          nextParams.delete('name');
-        }
-        setSearchParams(nextParams, { replace: true });
+  // Immediate commit function to update URL search params
+  const commitSearchQuery = useCallback(
+    (text) => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
       }
+      const trimmed = text.trim();
+      const nextParams = new URLSearchParams(searchParams);
+      if (trimmed) {
+        nextParams.set('query', trimmed);
+      } else {
+        nextParams.delete('query');
+      }
+      setSearchParams(nextParams, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  // 450ms Debounce effect on input typing
+  useEffect(() => {
+    if (searchTerm.trim() === urlQuery) return;
+
+    debounceTimerRef.current = setTimeout(() => {
+      commitSearchQuery(searchTerm);
     }, 450);
 
-    return () => clearTimeout(timer);
-  }, [searchTerm, urlName, searchParams, setSearchParams]);
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, [searchTerm, urlQuery, commitSearchQuery]);
 
-  // API parameters
+  // Handle immediate search on Enter key press
+  const handlePressEnter = () => {
+    commitSearchQuery(searchTerm);
+  };
+
+  // API parameters matching GET /api/v1/doctors?query=...&specialization=...
   const apiParams = {};
-  if (urlName) apiParams.name = urlName;
+  if (urlQuery) apiParams.query = urlQuery;
   if (urlSpecialization) apiParams.specialization = urlSpecialization;
 
-  const { doctors, isLoading, isError, refetch } = useDoctorSearch(apiParams);
+  const { doctors, isLoading, isFetching, isError, refetch } = useDoctorSearch(apiParams);
 
   const handleSearchChange = (val) => {
     setSearchTerm(val);
@@ -61,6 +83,9 @@ export function DoctorListingPage() {
   };
 
   const handleResetFilters = () => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
     setSearchTerm('');
     setSearchParams({}, { replace: true });
   };
@@ -69,7 +94,7 @@ export function DoctorListingPage() {
     navigate(`/doctors/${doctorId}`);
   };
 
-  const hasActiveFilters = Boolean(urlName || urlSpecialization);
+  const hasActiveFilters = Boolean(urlQuery || urlSpecialization);
 
   return (
     <PageContainer>
@@ -82,12 +107,14 @@ export function DoctorListingPage() {
       <DoctorSearchFilters
         searchQuery={searchTerm}
         onSearchChange={handleSearchChange}
+        onPressEnter={handlePressEnter}
         specializationQuery={urlSpecialization}
         onSpecializationChange={handleSpecializationChange}
         onResetFilters={handleResetFilters}
+        isSearching={isFetching}
       />
 
-      {/* Skeleton Loading State */}
+      {/* Initial Skeleton Loading State (only on initial load with no cached data) */}
       {isLoading && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 24 }}>
           <SkeletonCard rows={4} />
@@ -160,13 +187,15 @@ export function DoctorListingPage() {
         </AppCard>
       )}
 
-      {/* Doctor Cards Directory */}
+      {/* Doctor Cards Directory (stale/cached data is preserved while isFetching is true) */}
       {!isLoading && !isError && doctors.length > 0 && (
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
             gap: 24,
+            opacity: isFetching ? 0.8 : 1,
+            transition: 'opacity 0.2s ease-in-out',
           }}
         >
           {doctors.map((doctor) => (

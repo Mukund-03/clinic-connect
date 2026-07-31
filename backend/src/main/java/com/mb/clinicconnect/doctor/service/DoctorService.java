@@ -13,10 +13,14 @@ import com.mb.clinicconnect.entity.DoctorClinic;
 import com.mb.clinicconnect.user.entity.User;
 import com.mb.clinicconnect.user.repository.UserRepository;
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -49,16 +53,24 @@ public class DoctorService {
 
     @Transactional(readOnly = true)
     public List<DoctorSearchResponse> searchDoctors(
-            String name,
-            String specialization,
-            String clinic
+            String query,
+            String specialization
     ) {
-        return doctorRepository.searchDoctorCards(
-                        toSearchPattern(name),
-                        toSearchPattern(specialization),
-                        toSearchPattern(clinic)
-                )
-                .stream()
+        List<Long> doctorIds = doctorRepository.searchDoctorCardIds(
+                normalizeQuery(query),
+                toSearchPattern(specialization)
+        );
+
+        if (doctorIds.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, Doctor> doctorsById = doctorRepository.findDoctorCardsByIdIn(doctorIds).stream()
+                .collect(java.util.stream.Collectors.toMap(Doctor::getId, Function.identity()));
+
+        return doctorIds.stream()
+                .map(doctorsById::get)
+                .filter(Objects::nonNull)
                 .map(this::toDoctorSearchResponse)
                 .toList();
     }
@@ -213,6 +225,19 @@ public class DoctorService {
         }
 
         return "%" + value.trim().toLowerCase() + "%";
+    }
+
+    private String normalizeQuery(String query) {
+        if (query == null || query.isBlank()) {
+            return null;
+        }
+
+        String normalizedQuery = Normalizer.normalize(query, Normalizer.Form.NFKC)
+                .trim()
+                .replaceAll("\\s+", " ")
+                .toLowerCase(Locale.ROOT);
+
+        return normalizedQuery.isBlank() ? null : normalizedQuery;
     }
 
     private String safeValue(String value) {

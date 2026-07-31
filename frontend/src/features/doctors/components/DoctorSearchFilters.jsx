@@ -1,4 +1,4 @@
-import { Input, Select, Button } from 'antd';
+import { Input, Select, Button, Spin } from 'antd';
 import { SearchOutlined, ClearOutlined, FilterOutlined } from '@ant-design/icons';
 import { AppCard } from '../../../components/common';
 import { useSpecializations } from '../hooks/useSpecializations';
@@ -6,9 +6,11 @@ import { useSpecializations } from '../hooks/useSpecializations';
 export function DoctorSearchFilters({
   searchQuery,
   onSearchChange,
+  onPressEnter,
   specializationQuery,
   onSpecializationChange,
   onResetFilters,
+  isSearching = false,
 }) {
   const { specializations, isLoading: isLoadingSpecializations } = useSpecializations();
   const hasActiveFilters = Boolean(searchQuery || specializationQuery);
@@ -46,8 +48,10 @@ export function DoctorSearchFilters({
           <Input
             placeholder="Search doctors or clinics..."
             prefix={<SearchOutlined style={{ color: 'var(--color-text-tertiary)', fontSize: 16 }} />}
+            suffix={isSearching ? <Spin size="small" /> : null}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
+            onPressEnter={onPressEnter}
             allowClear
             size="large"
             style={{ borderRadius: 'var(--radius-md)' }}

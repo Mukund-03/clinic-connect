@@ -31,11 +31,10 @@ public class DoctorController {
 
     @GetMapping
     public ResponseEntity<List<DoctorSearchResponse>> searchDoctors(
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String specialization,
-            @RequestParam(required = false) String clinic
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String specialization
     ) {
-        return ResponseEntity.ok(doctorService.searchDoctors(name, specialization, clinic));
+        return ResponseEntity.ok(doctorService.searchDoctors(query, specialization));
     }
 
     @GetMapping("/{doctorId}")
