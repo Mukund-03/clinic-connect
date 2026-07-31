@@ -9,6 +9,7 @@ import {
   MedicineBoxOutlined,
   FileTextOutlined,
   SettingOutlined,
+  ShopOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import Logo from './Logo';
@@ -158,6 +159,9 @@ export function Sidebar({ collapsed, isMobile, onClose }) {
 
   const navItems = [
     { key: dashboardPath, icon: <DashboardOutlined />, label: 'Dashboard' },
+    ...(isDoctor
+      ? [{ key: '/doctor/clinics', icon: <ShopOutlined />, label: 'Clinics' }]
+      : []),
     { key: '/appointments', icon: <CalendarOutlined />, label: 'Appointments' },
     {
       key: '/doctors',

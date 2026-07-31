@@ -8,6 +8,8 @@ import { RegisterPage } from '../pages/auth/RegisterPage';
 import { PatientDashboard } from '../pages/patient/PatientDashboard';
 import { DoctorDashboard } from '../pages/doctor/DoctorDashboard';
 import { ProfilePage } from '../pages/profile/ProfilePage';
+import { ClinicsPage } from '../features/clinics/pages/ClinicsPage';
+import { ClinicDetailsPage } from '../features/clinics/pages/ClinicDetailsPage';
 import { PageContainer, PageHeader, AppCard, EmptyState } from '../components/common';
 
 export function AppRouter() {
@@ -60,6 +62,22 @@ export function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={['DOCTOR']}>
               <DoctorDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/clinics"
+          element={
+            <ProtectedRoute allowedRoles={['DOCTOR']}>
+              <ClinicsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/clinics/:clinicId"
+          element={
+            <ProtectedRoute allowedRoles={['DOCTOR']}>
+              <ClinicDetailsPage />
             </ProtectedRoute>
           }
         />

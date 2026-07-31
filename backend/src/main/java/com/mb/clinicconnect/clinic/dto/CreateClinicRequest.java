@@ -42,6 +42,7 @@ public record CreateClinicRequest(
         @Digits(integer = 3, fraction = 6, message = "Longitude must have up to 3 integer digits and 6 decimal places")
         BigDecimal longitude,
 
+        @NotBlank(message = "Phone Number is required")
         @Size(max = 20, message = "Phone number must not exceed 20 characters")
         @Pattern(
                 regexp = "^(?:\\+91[-\\s]?)?[6-9]\\d{9}$",
