@@ -4,7 +4,7 @@ import {
   EnvironmentOutlined,
   PhoneOutlined,
   RightOutlined,
-  CompassOutlined,
+
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { AppCard } from '../../../components/common';
@@ -68,7 +68,7 @@ export function ClinicCard({ clinicSummary }) {
               color: 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
-              justify: 'center',
+              justifyContent: 'center',
               fontSize: 20,
               flexShrink: 0,
             }}

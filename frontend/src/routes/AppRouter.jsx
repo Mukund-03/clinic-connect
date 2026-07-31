@@ -11,6 +11,8 @@ import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ClinicsPage } from '../features/clinics/pages/ClinicsPage';
 import { ClinicDetailsPage } from '../features/clinics/pages/ClinicDetailsPage';
 import { AvailabilityPage } from '../features/availability/pages/AvailabilityPage';
+import { DoctorListingPage } from '../features/doctors/pages/DoctorListingPage';
+import { DoctorProfilePage } from '../features/doctors/pages/DoctorProfilePage';
 import { PageContainer, PageHeader, AppCard, EmptyState } from '../components/common';
 
 export function AppRouter() {
@@ -99,14 +101,22 @@ export function AppRouter() {
             </AppCard>
           </PageContainer>
         } />
-        <Route path="/doctors" element={
-          <PageContainer>
-            <PageHeader title="Doctors & Patients" />
-            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <EmptyState title="Directory coming soon" description="This page is under construction." />
-            </AppCard>
-          </PageContainer>
-        } />
+        <Route
+          path="/doctors"
+          element={
+            <ProtectedRoute allowedRoles={['PATIENT']}>
+              <DoctorListingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctors/:doctorId"
+          element={
+            <ProtectedRoute allowedRoles={['PATIENT']}>
+              <DoctorProfilePage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={
           <PageContainer>
