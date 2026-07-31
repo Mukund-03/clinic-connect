@@ -10,6 +10,7 @@ import {
   FileTextOutlined,
   SettingOutlined,
   ShopOutlined,
+  ClockCircleOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import Logo from './Logo';
@@ -34,8 +35,8 @@ function NavItem({ icon, label, path, isActive, collapsed, onClick, danger = fal
     color: isActive
       ? 'var(--color-primary)'
       : danger
-      ? 'var(--color-danger)'
-      : 'var(--color-text-secondary)',
+        ? 'var(--color-danger)'
+        : 'var(--color-text-secondary)',
     fontWeight: isActive ? 600 : 400,
     fontSize: 14,
     border: 'none',
@@ -49,8 +50,8 @@ function NavItem({ icon, label, path, isActive, collapsed, onClick, danger = fal
     color: isActive
       ? 'var(--color-primary)'
       : danger
-      ? 'var(--color-danger)'
-      : 'var(--color-text-tertiary)',
+        ? 'var(--color-danger)'
+        : 'var(--color-text-tertiary)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -157,21 +158,33 @@ export function Sidebar({ collapsed, isMobile, onClose }) {
   const isDoctor = user?.role === 'DOCTOR';
   const dashboardPath = isDoctor ? '/doctor/dashboard' : '/patient/dashboard';
 
-  const navItems = [
+  const doctorMainItems = [
     { key: dashboardPath, icon: <DashboardOutlined />, label: 'Dashboard' },
-    ...(isDoctor
-      ? [{ key: '/doctor/clinics', icon: <ShopOutlined />, label: 'Clinics' }]
-      : []),
     { key: '/appointments', icon: <CalendarOutlined />, label: 'Appointments' },
-    {
-      key: '/doctors',
-      icon: <TeamOutlined />,
-      label: isDoctor ? 'My Patients' : 'Find Doctors',
-    },
-    isDoctor
-      ? { key: '/prescriptions', icon: <MedicineBoxOutlined />, label: 'Prescriptions' }
-      : { key: '/records', icon: <FileTextOutlined />, label: 'Medical Records' },
+    { key: '/doctors', icon: <TeamOutlined />, label: 'My Patients' },
+    { key: '/prescriptions', icon: <MedicineBoxOutlined />, label: 'Prescriptions' },
+  ];
+
+  const doctorPracticeItems = [
+    { key: '/doctor/clinics', icon: <ShopOutlined />, label: 'Clinics' },
+    { key: '/doctor/availability', icon: <ClockCircleOutlined />, label: 'Availability' },
+  ];
+
+  const doctorAccountItems = [
     { key: '/profile', icon: <UserOutlined />, label: 'My Profile' },
+    { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
+  ];
+
+  const patientMainItems = [
+    { key: dashboardPath, icon: <DashboardOutlined />, label: 'Dashboard' },
+    { key: '/appointments', icon: <CalendarOutlined />, label: 'Appointments' },
+    { key: '/doctors', icon: <TeamOutlined />, label: 'Find Doctors' },
+    { key: '/records', icon: <FileTextOutlined />, label: 'Medical Records' },
+  ];
+
+  const patientAccountItems = [
+    { key: '/profile', icon: <UserOutlined />, label: 'My Profile' },
+    { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
   ];
 
   const handleClick = (path, isDanger = false) => {
@@ -200,6 +213,27 @@ export function Sidebar({ collapsed, isMobile, onClose }) {
     flexShrink: 0,
   };
 
+  const renderSection = (label, items) => {
+    return (
+      <>
+        <NavSectionLabel label={label} collapsed={collapsed} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {items.map((item) => (
+            <NavItem
+              key={item.key}
+              icon={item.icon}
+              label={item.label}
+              path={item.key}
+              isActive={location.pathname === item.key}
+              collapsed={collapsed}
+              onClick={handleClick}
+            />
+          ))}
+        </div>
+      </>
+    );
+  };
+
   return (
     <aside style={siderStyle}>
       {/* ── Logo ─────────────────────────────────── */}
@@ -217,34 +251,21 @@ export function Sidebar({ collapsed, isMobile, onClose }) {
           padding: collapsed ? '12px 8px' : '12px 8px',
         }}
       >
-        <NavSectionLabel label="Main Menu" collapsed={collapsed} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {navItems.map((item) => (
-            <NavItem
-              key={item.key}
-              icon={item.icon}
-              label={item.label}
-              path={item.key}
-              isActive={location.pathname === item.key}
-              collapsed={collapsed}
-              onClick={handleClick}
-            />
-          ))}
-        </div>
-
-        <div style={{ margin: '12px 0', height: 1, background: 'var(--color-border-light)' }} />
-
-        <NavSectionLabel label="Settings" collapsed={collapsed} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <NavItem
-            icon={<SettingOutlined />}
-            label="Settings"
-            path="/settings"
-            isActive={location.pathname === '/settings'}
-            collapsed={collapsed}
-            onClick={handleClick}
-          />
-        </div>
+        {isDoctor ? (
+          <>
+            {renderSection('MAIN', doctorMainItems)}
+            <div style={{ margin: '12px 0', height: 1, background: 'var(--color-border-light)' }} />
+            {renderSection('PRACTICE', doctorPracticeItems)}
+            <div style={{ margin: '12px 0', height: 1, background: 'var(--color-border-light)' }} />
+            {renderSection('ACCOUNT', doctorAccountItems)}
+          </>
+        ) : (
+          <>
+            {renderSection('MAIN', patientMainItems)}
+            <div style={{ margin: '12px 0', height: 1, background: 'var(--color-border-light)' }} />
+            {renderSection('ACCOUNT', patientAccountItems)}
+          </>
+        )}
       </nav>
 
       {/* ── Footer ───────────────────────────────── */}

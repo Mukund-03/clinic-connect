@@ -10,6 +10,7 @@ import { DoctorDashboard } from '../pages/doctor/DoctorDashboard';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ClinicsPage } from '../features/clinics/pages/ClinicsPage';
 import { ClinicDetailsPage } from '../features/clinics/pages/ClinicDetailsPage';
+import { AvailabilityPage } from '../features/availability/pages/AvailabilityPage';
 import { PageContainer, PageHeader, AppCard, EmptyState } from '../components/common';
 
 export function AppRouter() {
@@ -78,6 +79,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={['DOCTOR']}>
               <ClinicDetailsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/availability"
+          element={
+            <ProtectedRoute allowedRoles={['DOCTOR']}>
+              <AvailabilityPage />
             </ProtectedRoute>
           }
         />
