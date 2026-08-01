@@ -68,7 +68,7 @@ export function AvailabilityPage() {
               disabled={!selectedClinicId}
               loading={isLoadingTypes}
               suffixIcon={<ExperimentOutlined />}
-              options={consultationTypes.map((t) => ({ label: `${t.name} (${t.durationMinutes} mins)`, value: t.id }))}
+              options={consultationTypes.map((t) => ({ label: `${t.name} (${t.slotDurationMinutes} mins)`, value: t.id }))}
             />
           </div>
         </div>

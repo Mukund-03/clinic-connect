@@ -4,6 +4,7 @@
  */
 const statusConfig = {
   COMPLETED:  { bg: 'var(--color-success-light, #F0FDF4)', color: 'var(--color-success, #15803D)', label: 'Completed'  },
+  BOOKED:     { bg: 'var(--color-primary-light, #EFF6FF)', color: 'var(--color-primary, #2563EB)', label: 'Booked'     },
   SCHEDULED:  { bg: 'var(--color-primary-light, #EFF6FF)', color: 'var(--color-primary, #2563EB)', label: 'Scheduled'  },
   PENDING:    { bg: 'var(--color-warning-light, #FFFBEB)', color: 'var(--color-warning, #B45309)', label: 'Pending'     },
   CANCELLED:  { bg: 'var(--color-danger-light, #FEF2F2)', color: 'var(--color-danger, #B91C1C)', label: 'Cancelled'  },

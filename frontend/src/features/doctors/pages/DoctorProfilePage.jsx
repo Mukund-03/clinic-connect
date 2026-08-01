@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { Button, message, Typography } from 'antd';
+import { Button, Typography } from 'antd';
 import { ArrowLeftOutlined, ShopOutlined, CalendarOutlined, ClockCircleOutlined, ReloadOutlined, UserOutlined } from '@ant-design/icons';
-import { PageContainer, PageHeader, AppCard, EmptyState, SectionHeader, SkeletonCard } from '../../../components/common';
+import { PageContainer, AppCard, EmptyState, SectionHeader, SkeletonCard } from '../../../components/common';
 import { useDoctorPublicProfile } from '../hooks/useDoctorPublicProfile';
 import DoctorProfileHeader from '../components/DoctorProfileHeader';
 
@@ -14,7 +14,7 @@ export function DoctorProfilePage() {
   const { doctor, isLoading, isError, refetch } = useDoctorPublicProfile(doctorId);
 
   const handleBookAppointment = () => {
-    message.info('Appointment booking will be available in the upcoming update!');
+    navigate(`/doctors/${doctorId}/book`);
   };
 
   const handleBack = () => {
@@ -82,8 +82,8 @@ export function DoctorProfilePage() {
           {/* Practice Locations / Clinics Section */}
           <div style={{ marginBottom: 32 }}>
             <SectionHeader
-              title="Practice Locations"
-              subtitle="Clinics and healthcare centers where this doctor conducts consultations."
+              title="Practice Locations & Consultations"
+              subtitle="Clinics where this doctor practises, with the consultation types and fees offered at each."
             />
             {doctor.clinics?.length > 0 ? (
               <div
@@ -146,78 +146,90 @@ export function DoctorProfilePage() {
                         {clinic.address}
                       </Text>
                     )}
+
+                    {/* Consultation types offered at this clinic */}
+                    <div
+                      style={{
+                        marginTop: 16,
+                        paddingTop: 14,
+                        borderTop: '1px solid var(--color-border-light)',
+                      }}
+                    >
+                      <Text
+                        type="secondary"
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          letterSpacing: '0.06em',
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        Consultations
+                      </Text>
+
+                      {clinic.consultationTypes?.length > 0 ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
+                          {clinic.consultationTypes.map((type) => (
+                            <div key={type.id}>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'baseline',
+                                  justifyContent: 'space-between',
+                                  gap: 12,
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    fontSize: 14,
+                                    fontWeight: 600,
+                                    color: 'var(--color-text-primary)',
+                                  }}
+                                >
+                                  {type.name}
+                                </span>
+                                <span
+                                  style={{
+                                    fontSize: 15,
+                                    fontWeight: 700,
+                                    color: 'var(--color-primary)',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  ₹{Number(type.consultationFee).toLocaleString('en-IN')}
+                                </span>
+                              </div>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 6,
+                                  marginTop: 2,
+                                  fontSize: 12,
+                                  color: 'var(--color-text-secondary)',
+                                }}
+                              >
+                                <ClockCircleOutlined style={{ color: 'var(--color-primary)' }} />
+                                <span>{type.slotDurationMinutes} minutes</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <Text
+                          type="secondary"
+                          style={{ fontSize: 13, display: 'block', marginTop: 8 }}
+                        >
+                          No consultation types configured yet.
+                        </Text>
+                      )}
+                    </div>
                   </AppCard>
                 ))}
               </div>
             ) : (
               <AppCard padding="24px" style={{ marginTop: 16 }}>
                 <Text type="secondary">No clinic locations listed for this doctor.</Text>
-              </AppCard>
-            )}
-          </div>
-
-          {/* Consultation Types Section */}
-          <div style={{ marginBottom: 40 }}>
-            <SectionHeader
-              title="Consultation Types & Fees"
-              subtitle="Available consultation services, slot durations, and fee structures."
-            />
-            {doctor.consultationTypes?.length > 0 ? (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                  gap: 20,
-                  marginTop: 16,
-                }}
-              >
-                {doctor.consultationTypes.map((type) => (
-                  <AppCard
-                    key={type.id}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      height: '100%',
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                        <h4 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                          {type.name}
-                        </h4>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 8 }}>
-                        <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--color-primary)' }}>
-                          ₹{Number(type.consultationFee).toLocaleString('en-IN')}
-                        </span>
-                        <Text type="secondary" style={{ fontSize: 12 }}>
-                          per consultation
-                        </Text>
-                      </div>
-                    </div>
-
-                    <div
-                      style={{
-                        paddingTop: 12,
-                        marginTop: 12,
-                        borderTop: '1px solid var(--color-border-light)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        color: 'var(--color-text-secondary)',
-                        fontSize: 13,
-                      }}
-                    >
-                      <ClockCircleOutlined style={{ color: 'var(--color-primary)' }} />
-                      <span>{type.slotDurationMinutes} minutes duration</span>
-                    </div>
-                  </AppCard>
-                ))}
-              </div>
-            ) : (
-              <AppCard padding="24px" style={{ marginTop: 16 }}>
-                <Text type="secondary">No consultation types listed for this doctor.</Text>
               </AppCard>
             )}
           </div>

@@ -155,16 +155,6 @@ public class DoctorService {
                                 String.CASE_INSENSITIVE_ORDER
                         ))
                         .toList())
-                .consultationTypes(doctor.getDoctorClinics().stream()
-                        .flatMap(doctorClinic -> doctorClinic.getConsultationTypes().stream())
-                        .map(this::toConsultationTypeInfo)
-                        .sorted(Comparator
-                                .comparing(
-                                        DoctorPublicProfileResponse.ConsultationTypeInfo::name,
-                                        String.CASE_INSENSITIVE_ORDER
-                                )
-                                .thenComparing(DoctorPublicProfileResponse.ConsultationTypeInfo::id))
-                        .toList())
                 .build();
     }
 
@@ -175,6 +165,15 @@ public class DoctorService {
                 .clinicId(clinic.getId())
                 .clinicName(clinic.getName())
                 .address(buildClinicAddress(clinic))
+                .consultationTypes(doctorClinic.getConsultationTypes().stream()
+                        .map(this::toConsultationTypeInfo)
+                        .sorted(Comparator
+                                .comparing(
+                                        DoctorPublicProfileResponse.ConsultationTypeInfo::name,
+                                        String.CASE_INSENSITIVE_ORDER
+                                )
+                                .thenComparing(DoctorPublicProfileResponse.ConsultationTypeInfo::id))
+                        .toList())
                 .build();
     }
 

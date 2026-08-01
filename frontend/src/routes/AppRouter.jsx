@@ -13,6 +13,8 @@ import { ClinicDetailsPage } from '../features/clinics/pages/ClinicDetailsPage';
 import { AvailabilityPage } from '../features/availability/pages/AvailabilityPage';
 import { DoctorListingPage } from '../features/doctors/pages/DoctorListingPage';
 import { DoctorProfilePage } from '../features/doctors/pages/DoctorProfilePage';
+import { BookAppointmentPage } from '../features/appointments/pages/BookAppointmentPage';
+import { MyAppointmentsPage } from '../features/appointments/pages/MyAppointmentsPage';
 import { PageContainer, PageHeader, AppCard, EmptyState } from '../components/common';
 
 export function AppRouter() {
@@ -92,14 +94,24 @@ export function AppRouter() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/appointments"
+          element={
+            <ProtectedRoute allowedRoles={['PATIENT']}>
+              <MyAppointmentsPage />
+            </ProtectedRoute>
+          }
+        />
         {/* Placeholder paths to avoid router errors when clicking sidebar */}
-        <Route path="/appointments" element={
-          <PageContainer>
-            <PageHeader title="Appointments" />
-            <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <EmptyState title="Appointments coming soon" description="This page is under construction." />
-            </AppCard>
-          </PageContainer>
+        <Route path="/doctor/appointments" element={
+          <ProtectedRoute allowedRoles={['DOCTOR']}>
+            <PageContainer>
+              <PageHeader title="Appointments" />
+              <AppCard style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <EmptyState title="Appointments coming soon" description="This page is under construction." />
+              </AppCard>
+            </PageContainer>
+          </ProtectedRoute>
         } />
         <Route
           path="/doctors"
@@ -114,6 +126,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={['PATIENT']}>
               <DoctorProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctors/:doctorId/book"
+          element={
+            <ProtectedRoute allowedRoles={['PATIENT']}>
+              <BookAppointmentPage />
             </ProtectedRoute>
           }
         />

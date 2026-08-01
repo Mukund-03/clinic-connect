@@ -160,7 +160,7 @@ export function Sidebar({ collapsed, isMobile, onClose }) {
 
   const doctorMainItems = [
     { key: dashboardPath, icon: <DashboardOutlined />, label: 'Dashboard' },
-    { key: '/appointments', icon: <CalendarOutlined />, label: 'Appointments' },
+    { key: '/doctor/appointments', icon: <CalendarOutlined />, label: 'Appointments' },
     { key: '/doctors', icon: <TeamOutlined />, label: 'My Patients' },
     { key: '/prescriptions', icon: <MedicineBoxOutlined />, label: 'Prescriptions' },
   ];

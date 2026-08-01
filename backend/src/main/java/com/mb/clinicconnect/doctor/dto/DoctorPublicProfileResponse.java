@@ -10,15 +10,15 @@ public record DoctorPublicProfileResponse(
         String name,
         List<String> qualifications,
         List<String> specializations,
-        List<ClinicInfo> clinics,
-        List<ConsultationTypeInfo> consultationTypes
+        List<ClinicInfo> clinics
 ) {
 
     @Builder
     public record ClinicInfo(
             Long clinicId,
             String clinicName,
-            String address
+            String address,
+            List<ConsultationTypeInfo> consultationTypes
     ) {
     }
 
