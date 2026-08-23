@@ -9,6 +9,7 @@ import com.mb.clinicconnect.appointment.dto.BookAppointmentRequest;
 import com.mb.clinicconnect.appointment.dto.DoctorNotesResponse;
 import com.mb.clinicconnect.appointment.dto.UpdateDoctorNotesRequest;
 import com.mb.clinicconnect.appointment.repository.AppointmentRepository;
+import com.mb.clinicconnect.clinic.entity.Clinic;
 import com.mb.clinicconnect.common.service.EntityFinder;
 import com.mb.clinicconnect.consultation.entity.ConsultationType;
 import com.mb.clinicconnect.doctor.entity.Doctor;
@@ -18,10 +19,13 @@ import com.mb.clinicconnect.entity.DoctorClinic;
 import com.mb.clinicconnect.entity.Gender;
 import com.mb.clinicconnect.patient.entity.Patient;
 import com.mb.clinicconnect.user.entity.User;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -297,12 +301,27 @@ public class AppointmentService {
     }
 
     private AppointmentResponse toAppointmentResponse(Appointment appointment) {
+        Clinic clinic = appointment.getDoctorClinic().getClinic();
+        String clinicAddress = Stream.of(
+                clinic.getAddressLine1(),
+                clinic.getAddressLine2(),
+                clinic.getCity(),
+                clinic.getState(),
+                clinic.getPincode()
+        ).filter(s -> s != null && !s.isBlank()).collect(Collectors.joining(", "));
+
+        BigDecimal consultationFee = appointment.getConsultationType() != null
+                ? appointment.getConsultationType().getFee()
+                : null;
+
         return AppointmentResponse.builder()
                 .id(appointment.getId())
                 .doctorName(appointment.getDoctorClinic().getDoctor().getUser().getFirstName()
                         + " " + appointment.getDoctorClinic().getDoctor().getUser().getLastName())
-                .clinicName(appointment.getDoctorClinic().getClinic().getName())
+                .clinicName(clinic.getName())
+                .clinicAddress(clinicAddress)
                 .consultationType(appointment.getConsultationType().getName())
+                .consultationFee(consultationFee)
                 .appointmentStart(appointment.getAppointmentStart())
                 .appointmentEnd(appointment.getAppointmentEnd())
                 .status(appointment.getStatus())

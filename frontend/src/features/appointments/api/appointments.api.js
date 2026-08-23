@@ -36,3 +36,22 @@ export async function getMyAppointments() {
   const response = await api.get('/appointments/me');
   return response.data;
 }
+
+/**
+ * Fetch details of a single appointment.
+ * GET /api/v1/appointments/:appointmentId
+ */
+export async function getAppointmentDetails(appointmentId) {
+  const response = await api.get(`/appointments/${appointmentId}`);
+  return response.data;
+}
+
+/**
+ * Cancel an appointment.
+ * PUT /api/v1/appointments/:appointmentId/cancel
+ */
+export async function cancelAppointment(appointmentId) {
+  const response = await api.put(`/appointments/${appointmentId}/cancel`);
+  return response.data;
+}
+

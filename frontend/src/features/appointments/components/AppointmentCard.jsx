@@ -1,8 +1,10 @@
-import { Typography } from 'antd';
+import { useNavigate } from 'react-router-dom';
+import { Button, Typography } from 'antd';
 import {
   CalendarOutlined,
   ClockCircleOutlined,
   ExperimentOutlined,
+  RightOutlined,
   ShopOutlined,
 } from '@ant-design/icons';
 import { AppCard, StatusBadge, UserAvatar } from '../../../components/common';
@@ -37,8 +39,19 @@ function MetaItem({ icon, children }) {
 
 /** One row in the patient's appointment list (AppointmentSummaryResponse). */
 export function AppointmentCard({ appointment }) {
+  const navigate = useNavigate();
+
+  const handleNavigate = () => {
+    navigate(`/appointments/${appointment.id}`);
+  };
+
   return (
-    <AppCard padding="18px 20px">
+    <AppCard
+      padding="18px 20px"
+      hoverable
+      onClick={handleNavigate}
+      style={{ cursor: 'pointer' }}
+    >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap' }}>
         <UserAvatar user={appointment.doctorName} size="md" />
 
@@ -63,7 +76,26 @@ export function AppointmentCard({ appointment }) {
             >
               {appointment.doctorName}
             </h3>
-            <StatusBadge status={appointment.status} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <StatusBadge status={appointment.status} />
+              <Button
+                type="text"
+                size="small"
+                icon={<RightOutlined style={{ fontSize: 12 }} />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleNavigate();
+                }}
+                style={{
+                  color: 'var(--color-primary)',
+                  fontWeight: 500,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                }}
+              >
+                View Details
+              </Button>
+            </div>
           </div>
 
           <div
@@ -92,3 +124,4 @@ export function AppointmentCard({ appointment }) {
 }
 
 export default AppointmentCard;
+

@@ -15,6 +15,7 @@ import { DoctorListingPage } from '../features/doctors/pages/DoctorListingPage';
 import { DoctorProfilePage } from '../features/doctors/pages/DoctorProfilePage';
 import { BookAppointmentPage } from '../features/appointments/pages/BookAppointmentPage';
 import { MyAppointmentsPage } from '../features/appointments/pages/MyAppointmentsPage';
+import { AppointmentDetailsPage } from '../features/appointments/pages/AppointmentDetailsPage';
 import { PageContainer, PageHeader, AppCard, EmptyState } from '../components/common';
 
 export function AppRouter() {
@@ -99,6 +100,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute allowedRoles={['PATIENT']}>
               <MyAppointmentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/appointments/:appointmentId"
+          element={
+            <ProtectedRoute allowedRoles={['PATIENT']}>
+              <AppointmentDetailsPage />
             </ProtectedRoute>
           }
         />
